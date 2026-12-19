@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ShareFiles</string>
+    <string name="status_running">FTP server is running</string>
+    <string name="status_stopped">FTP server is stopped</string>
+    <string name="action_start">Start server</string>
+    <string name="action_stop">Stop server</string>
+    <string name="no_address">No network address found (connected to Wi-Fi?)</string>
+    <string name="addresses_title">FTP ADDRESSES</string>
+    <string name="copied">Copied</string>
+    <string name="hint_static_ip">For a permanently available connection, it is recommended to assign your device a fixed IP address in your router based on its MAC address %1$s.</string>
+    <string name="hint_static_ip_nomac">For a permanently available connection, it is recommended to assign your device a fixed IP address in your router based on its MAC address (see Settings › About phone › Status, or the Wi-Fi network details).</string>
+    <string name="settings_title">SETTINGS</string>
+    <string name="hint_port">Port (1024–65535)</string>
+    <string name="anonymous">Anonymous login</string>
+    <string name="hint_user">Username</string>
+    <string name="hint_pass">Password</string>
+    <string name="folder_label">Shared folder</string>
+    <string name="folder_default">%1$s (default)</string>
+    <string name="folder_choose">Choose folder…</string>
+    <string name="folder_reset">Default</string>
+    <string name="folder_select">Select this folder</string>
+    <string name="read_only">Read-only (no uploading, deleting or renaming)</string>
+    <string name="auto_start">Start automatically when Wi-Fi is enabled</string>
+    <string name="language_label">Language</string>
+    <string name="theme_label">Theme</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light</string>
+    <string name="err_port">Port must be between 1024 and 65535</string>
+    <string name="err_required">Required field</string>
+    <string name="err_credentials">User name and password must not be empty</string>
+    <string name="err_no_storage">Storage access is missing. Please grant it in the app.</string>
+    <string name="err_root">Folder not readable: %1$s</string>
+    <string name="err_port_in_use">Port %1$d is already in use</string>
+    <string name="perm_title">Access to all files</string>
+    <string name="perm_message">To let the FTP server access the files on this phone, ShareFiles must be allowed to access all files. On the next screen, enable the switch and come back.</string>
+    <string name="perm_open">Open settings</string>
+    <string name="channel_service">FTP server</string>
+    <string name="channel_error">Errors</string>
+    <string name="notif_running">FTP server is running</string>
+    <string name="notif_waiting">Wi-Fi monitoring active – starts when Wi-Fi connects</string>
+    <string name="notif_busy">One moment…</string>
+    <string name="notif_error_title">FTP server could not be started</string>
+    <string name="widget_desc_on">FTP server is on. Tap to turn off.</string>
+    <string name="widget_desc_off">FTP server is off. Tap to turn on.</string>
+    <string name="widget_description">Turn the FTP server on and off</string>
+    <string name="widget_label">ShareFiles</string>
+    <string name="lang_auto">Automatic</string>
+    <string-array name="language_entries" translatable="false">
+        <item>@string/lang_auto</item>
+        <item>English</item>
+        <item>Русский</item>
+        <item>简体中文</item>
+        <item>繁體中文</item>
+        <item>Español</item>
+        <item>Português (Brasil)</item>
+        <item>Français</item>
+        <item>Deutsch</item>
+        <item>日本語</item>
+        <item>العربية</item>
+        <item>Italiano</item>
+        <item>한국어</item>
+        <item>Türkçe</item>
+    </string-array>
+</resources>

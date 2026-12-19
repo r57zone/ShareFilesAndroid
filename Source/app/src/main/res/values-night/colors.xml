@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="accent">#4C8DFF</color>
+    <color name="accent_dark">#2F6FE0</color>
+    <color name="bar">#1E272C</color>
+    <color name="bar_dark">#151B1F</color>
+    <color name="bg">#12181C</color>
+    <color name="card">#1E272C</color>
+    <color name="field">#2A363D</color>
+    <color name="chip">#25364F</color>
+    <color name="text_secondary">#90A4AE</color>
+    <color name="ok">#4CC38A</color>
+    <color name="stop">#EF5350</color>
+</resources>
