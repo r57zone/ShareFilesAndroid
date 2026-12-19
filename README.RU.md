@@ -5,7 +5,6 @@
 
 [![Скриншоты](https://github.com/user-attachments/assets/f1d69149-52fd-4647-af24-83720ccdaebe)](https://github.com/user-attachments/assets/b29193c3-3392-430c-a400-e09bc6bf7d24)
 ![Виджет](https://github.com/user-attachments/assets/49857f62-600b-4d58-b10c-5eef79716b1f)
-[![Проводник](https://github.com/user-attachments/assets/f8f35c0e-7699-43db-852b-cf3181a5de2f)](https://github.com/user-attachments/assets/8cbb646f-d711-49b6-9408-237c3465a155)
 
 ## Особенности
 ![flag-united-kingdom](https://github.com/user-attachments/assets/8c03c9b8-d154-466f-b9c4-6ea60278d537)
