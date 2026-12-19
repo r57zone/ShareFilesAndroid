@@ -55,7 +55,7 @@ App for sharing files between Android devices and PCs using FTP.
 5. Add the app's widget to your smartphone's home screen for quick access to FTP server controls.
 
 ## Download
->Supports Android 9+.
+>Supports Android 9+
 
 **[Download](https://github.com/r57zone/ShareFilesAndroid/releases)**
 
