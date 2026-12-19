@@ -26,7 +26,7 @@ App for sharing files between Android devices and PCs using FTP.
 ![flag-turkey](https://github.com/user-attachments/assets/e18e5455-7321-4632-bf3f-19921b42a7ce)
 
 - Support for 12 interface languages: English, Russian, Simplified and Traditional Chinese, Spanish, Brazilian Portuguese, French, German, Japanese, Arabic, Italian, Korean, and Turkish.
-- Automatically start the FTP server when connected to Wi-Fi.
+- Automatically start the FTP server when connecting to Wi-Fi (requires disabling background activity restrictions).
 - Support for username and password authentication, as well as anonymous access.
 - Control the FTP server using a widget that mimics the app icon.
 - Support for light and dark themes.
