@@ -63,5 +63,5 @@ App for sharing files between Android devices and PCs using FTP.
 - [Claude AI](https://claude.ai) - for writing assistance.
 - [ChatGPT](https://chatgpt.com) — for the app icon.
 
-## Обратная связь
+## Feedback
 `r57zone@gmail.com`
