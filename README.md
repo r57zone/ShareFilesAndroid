@@ -6,7 +6,7 @@
 App for sharing files between Android devices and PCs using FTP.
 
 [![Screenshots](https://github.com/user-attachments/assets/0e43709c-6e93-4580-939c-92acc6835b9c)](https://github.com/user-attachments/assets/85bfc51a-78b4-4831-8f71-6cd723322bc0)
-![Widget](https://github.com/user-attachments/assets/4e78b66a-e2e5-4c46-926b-264957b53837)
+![Widget](https://github.com/user-attachments/assets/49857f62-600b-4d58-b10c-5eef79716b1f)
 [![Explorer](https://github.com/user-attachments/assets/f8f35c0e-7699-43db-852b-cf3181a5de2f)](https://github.com/user-attachments/assets/8cbb646f-d711-49b6-9408-237c3465a155)
 
 ## Features
