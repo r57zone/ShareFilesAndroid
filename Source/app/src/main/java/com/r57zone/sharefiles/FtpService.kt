@@ -7,6 +7,7 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.media.MediaScannerConnection
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
@@ -138,6 +139,10 @@ class FtpService : Service() {
             })
             // CPU nur während tatsächlicher Übertragungen wach halten (spart Akku).
             srv.setActivityListener(FtpServer.ActivityListener { active -> setTransferWakeLock(active) })
+            // Neue/geänderte/gelöschte Dateien der Medienbibliothek melden (Galerie, Musik-Apps usw.).
+            srv.setFileListener(FtpServer.FileListener { f ->
+                MediaScannerConnection.scanFile(applicationContext, arrayOf(f.absolutePath), null, null)
+            })
             srv.start()
             server = srv
             autoStarted = auto

@@ -709,6 +709,7 @@ final class FtpSession implements Runnable {
         }
         try {
             Files.delete(p); // löscht niemals rekursiv, nur leere Ordner
+            server.fileChanged(f);
             if (cwd.equals(vp) || cwd.startsWith(vp + "/")) {
                 cwd = "/";
             }
@@ -741,6 +742,7 @@ final class FtpSession implements Runnable {
         }
         try {
             Files.delete(p); // genau diese eine Datei, keine Platzhalter
+            server.fileChanged(f);
             reply(250, "Delete operation successful.");
         } catch (NoSuchFileException e) {
             reply(550, "No such file.");
@@ -801,6 +803,8 @@ final class FtpSession implements Runnable {
         }
         try {
             Files.move(src, dst); // ohne REPLACE_EXISTING
+            server.fileChanged(from);
+            server.fileChanged(to);
             if (cwd.equals(fromV) || cwd.startsWith(fromV + "/")) {
                 cwd = vp + cwd.substring(fromV.length());
             }
@@ -1530,6 +1534,7 @@ final class FtpSession implements Runnable {
                 if (tmp != null) {
                     moveIntoPlace();
                 }
+                server.fileChanged(target); // Medienbibliothek (Galerie usw.) aktualisieren
             } catch (IOException e) {
                 throw new LocalIOException(e);
             }
@@ -1559,6 +1564,8 @@ final class FtpSession implements Runnable {
                 fs.unhideTemp(tmp);
                 //noinspection ResultOfMethodCallIgnored
                 tmp.delete(); // existiert nach erfolgreichem Verschieben nicht mehr
+            } else {
+                server.fileChanged(target); // APPE/REST: auch bei Abbruch wurde die Datei verändert
             }
             server.unlockUpload(lockKey);
         }

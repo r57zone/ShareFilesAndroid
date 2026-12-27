@@ -30,6 +30,11 @@ public final class FtpServer {
         void onTransfersActive(boolean active);
     }
 
+    /** Wird gemeldet, wenn eine Datei oder ein Ordner angelegt, geändert, umbenannt oder gelöscht wurde. */
+    public interface FileListener {
+        void onFileChanged(File file);
+    }
+
     public interface Logger {
         void log(String line);
     }
@@ -68,6 +73,7 @@ public final class FtpServer {
     private final Listener listener;
     private volatile Logger logger;
     private volatile ActivityListener activityListener;
+    private volatile FileListener fileListener;
     private int activeTransfers;
 
     private final Set<FtpSession> sessions = ConcurrentHashMap.newKeySet();
@@ -97,6 +103,20 @@ public final class FtpServer {
     synchronized void transferEnded() {
         if (--activeTransfers == 0 && activityListener != null) {
             activityListener.onTransfersActive(false);
+        }
+    }
+
+    public void setFileListener(FileListener l) {
+        this.fileListener = l;
+    }
+
+    void fileChanged(File f) {
+        FileListener l = fileListener;
+        if (l != null && f != null) {
+            try {
+                l.onFileChanged(f);
+            } catch (RuntimeException ignored) {
+            }
         }
     }
 
