@@ -6,18 +6,18 @@ import android.os.Environment
 import androidx.appcompat.app.AppCompatDelegate
 import java.security.SecureRandom
 
-/** Persistente Einstellungen (SharedPreferences). */
+/** Persistent settings (SharedPreferences). */
 class AppSettings(context: Context) {
 
     private val prefs: SharedPreferences =
         (context.applicationContext ?: context).getSharedPreferences("ftp_settings", Context.MODE_PRIVATE)
 
-    /** "auto", "en", "ru" oder "de". */
+    /** "auto", "en", "ru" or "de". */
     var language: String
         get() = prefs.getString(KEY_LANG, LANG_AUTO) ?: LANG_AUTO
         set(v) = prefs.edit().putString(KEY_LANG, v).apply()
 
-    /** "auto", "dark" oder "light". */
+    /** "auto", "dark" or "light". */
     var theme: String
         get() = prefs.getString(KEY_THEME, THEME_AUTO) ?: THEME_AUTO
         set(v) = prefs.edit().putString(KEY_THEME, v).apply()
@@ -26,7 +26,7 @@ class AppSettings(context: Context) {
         get() = prefs.getInt(KEY_PORT, DEFAULT_PORT)
         set(v) = prefs.edit().putInt(KEY_PORT, v).apply()
 
-    /** Standard: anonyme Anmeldung aktiv. */
+    /** Default: anonymous login enabled. */
     var anonymous: Boolean
         get() = prefs.getBoolean(KEY_ANONYMOUS, true)
         set(v) = prefs.edit().putBoolean(KEY_ANONYMOUS, v).apply()
@@ -35,7 +35,7 @@ class AppSettings(context: Context) {
         get() = prefs.getString(KEY_USER, "ftp") ?: "ftp"
         set(v) = prefs.edit().putString(KEY_USER, v).apply()
 
-    /** Beim ersten Start wird ein zufälliges Passwort erzeugt. */
+    /** A random password is generated on first start. */
     var password: String
         get() {
             val stored = prefs.getString(KEY_PASS, null)
@@ -46,7 +46,7 @@ class AppSettings(context: Context) {
         }
         set(v) = prefs.edit().putString(KEY_PASS, v).apply()
 
-    /** Leer = Standard (Stammverzeichnis des internen Speichers). */
+    /** Empty = default (root of the internal storage). */
     var rootDir: String
         get() = prefs.getString(KEY_ROOT, "") ?: ""
         set(v) = prefs.edit().putString(KEY_ROOT, v).apply()
@@ -59,7 +59,7 @@ class AppSettings(context: Context) {
         get() = prefs.getBoolean(KEY_AUTOSTART, false)
         set(v) = prefs.edit().putBoolean(KEY_AUTOSTART, v).apply()
 
-    /** Tatsächlich verwendeter Ordner (Standard, falls nichts gewählt wurde). */
+    /** Folder actually used (default if none was chosen). */
     fun effectiveRoot(): String =
         rootDir.ifEmpty { defaultRoot() }
 
@@ -79,7 +79,7 @@ class AppSettings(context: Context) {
         private const val KEY_READONLY = "readonly"
         private const val KEY_AUTOSTART = "autostart"
 
-        /** Wendet das gewählte Theme an (löst bei Änderung ein Neuzeichnen der Activity aus). */
+        /** Applies the selected theme (recreates the activity on change). */
         fun applyTheme(theme: String) {
             AppCompatDelegate.setDefaultNightMode(
                 when (theme) {

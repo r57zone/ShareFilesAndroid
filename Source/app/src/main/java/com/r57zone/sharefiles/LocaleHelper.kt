@@ -4,10 +4,10 @@ import android.content.Context
 import android.content.res.Configuration
 import java.util.Locale
 
-/** Wendet die in der App gewählte Sprache an ("auto" = Systemsprache). */
+/** Applies the language selected in the app ("auto" = system language). */
 object LocaleHelper {
 
-    /** Reihenfolge wie in R.array.language_entries. */
+    /** Same order as in R.array.language_entries. */
     val codes = listOf(
         AppSettings.LANG_AUTO, "en", "ru", "zh-CN", "zh-TW", "es", "pt-BR",
         "fr", "de", "ja", "ar", "it", "ko", "tr"

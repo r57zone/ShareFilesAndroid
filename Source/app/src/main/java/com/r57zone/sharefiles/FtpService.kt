@@ -26,10 +26,10 @@ import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
 /**
- * Vordergrunddienst, der den FTP-Server betreibt und (optional) den WLAN-Status überwacht.
+ * Foreground service that runs the FTP server and (optionally) monitors the Wi-Fi state.
  *
- * Alle Aktionen laufen nacheinander auf einem einzelnen Worker-Thread, damit Start, Stopp und
- * WLAN-Ereignisse sich nie überschneiden.
+ * All actions run one after another on a single worker thread so that start, stop and
+ * Wi-Fi events never overlap.
  */
 class FtpService : Service() {
 
@@ -39,7 +39,7 @@ class FtpService : Service() {
     @Volatile
     private var lastStartId = 0
 
-    // Zustand: wird nur auf dem Worker-Thread verändert
+    // State: modified only on the worker thread
     @Volatile
     private var server: FtpServer? = null
     private var autoStarted = false
@@ -62,7 +62,7 @@ class FtpService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         lastStartId = startId
-        // Muss sofort passieren, sonst beendet Android die App nach startForegroundService().
+        // Must happen immediately, otherwise Android kills the app after startForegroundService().
         startForeground(NOTIF_ID, buildNotification())
         val action = intent?.action
         worker.execute {
@@ -92,7 +92,7 @@ class FtpService : Service() {
         super.onDestroy()
     }
 
-    // ------------------------------------------------------------------ Aktionen
+    // ------------------------------------------------------------------ Actions
 
     private fun handleAction(action: String?) {
         when (action) {
@@ -114,7 +114,7 @@ class FtpService : Service() {
                 }
             }
             else -> {
-                // ACTION_SYNC (Einstellung geändert, Boot) oder Neustart durch das System
+                // ACTION_SYNC (setting changed, boot) or restart by the system
                 userStopped = false
             }
         }
@@ -137,9 +137,9 @@ class FtpService : Service() {
                 Log.e(TAG, "FTP-Server unerwartet beendet", t)
                 worker.execute { onServerDied(t) }
             })
-            // CPU nur während tatsächlicher Übertragungen wach halten (spart Akku).
+            // Keep the CPU awake only during actual transfers (saves battery).
             srv.setActivityListener(FtpServer.ActivityListener { active -> setTransferWakeLock(active) })
-            // Neue/geänderte/gelöschte Dateien der Medienbibliothek melden (Galerie, Musik-Apps usw.).
+            // Report new/changed/deleted files to the media library (gallery, music apps etc.).
             srv.setFileListener(FtpServer.FileListener { f ->
                 MediaScannerConnection.scanFile(applicationContext, arrayOf(f.absolutePath), null, null)
             })
@@ -211,9 +211,9 @@ class FtpService : Service() {
         getSystemService(NotificationManager::class.java).notify(ERROR_NOTIF_ID, n)
     }
 
-    // --------------------------------------------------------- WLAN-Überwachung
+    // --------------------------------------------------------- Wi-Fi monitoring
 
-    /** Registriert/entfernt die WLAN-Überwachung passend zur Einstellung. */
+    /** Registers/removes Wi-Fi monitoring according to the setting. */
     private fun syncMonitoring() {
         val want = AppSettings(this).autoStart
         if (want && networkCallback == null) {
@@ -239,7 +239,7 @@ class FtpService : Service() {
             }
         }
         try {
-            // Meldet bereits verbundene WLANs sofort per onAvailable -> Autostart beim Aktivieren.
+            // Reports already connected Wi-Fi networks immediately via onAvailable -> autostart on enabling.
             cm.registerNetworkCallback(request, cb)
             networkCallback = cb
         } catch (e: Exception) {
@@ -269,7 +269,7 @@ class FtpService : Service() {
                 main.post { updateLifecycle() }
             }
         } catch (e: Exception) {
-            // Dienst wird gerade beendet
+            // Service is currently shutting down
         }
     }
 
@@ -284,16 +284,16 @@ class FtpService : Service() {
         wifiNetworks.remove(network)
         if (wifiNetworks.isEmpty()) {
             userStopped = false
-            // Nur automatisch gestartete Server werden mit dem WLAN wieder beendet.
+            // Only automatically started servers are stopped again together with Wi-Fi.
             if (autoStarted && server != null) {
                 stopServer()
             }
         }
     }
 
-    // ------------------------------------------------------------ Lebenszyklus
+    // ------------------------------------------------------------ Lifecycle
 
-    /** Läuft auf dem Main-Thread: Benachrichtigung aktualisieren oder Dienst beenden. */
+    /** Runs on the main thread: update the notification or stop the service. */
     private fun updateLifecycle() {
         val keep = FtpState.running || AppSettings(this).autoStart
         if (keep) {
@@ -307,8 +307,8 @@ class FtpService : Service() {
     private val lockMonitor = Any()
 
     /**
-     * WLAN-Sperre, solange der Server läuft. Manuell gestartet: volle Leistung für zuverlässige
-     * Erreichbarkeit. Automatisch (WLAN-Überwachung): normaler Modus, spart Akku.
+     * Wi-Fi lock while the server is running. Started manually: full performance for reliable
+     * reachability. Automatic (Wi-Fi monitoring): normal mode, saves battery.
      */
     private fun acquireWifiLock(auto: Boolean) {
         synchronized(lockMonitor) {
@@ -328,7 +328,7 @@ class FtpService : Service() {
         }
     }
 
-    /** CPU-Wake-Lock nur, solange mindestens eine Datenübertragung läuft. */
+    /** CPU wake lock only while at least one data transfer is running. */
     private fun setTransferWakeLock(active: Boolean) {
         synchronized(lockMonitor) {
             try {
@@ -339,7 +339,7 @@ class FtpService : Service() {
                             it.setReferenceCounted(false)
                             wakeLock = it
                         }
-                    // Sicherheits-Timeout, falls das Freigeben je ausbliebe.
+                    // Safety timeout in case releasing ever fails to happen.
                     if (!wl.isHeld) wl.acquire(6 * 60 * 60 * 1000L)
                 } else {
                     wakeLock?.takeIf { it.isHeld }?.release()
@@ -364,7 +364,7 @@ class FtpService : Service() {
         }
     }
 
-    // ----------------------------------------------------------- Benachrichtigung
+    // ----------------------------------------------------------- Notification
 
     private fun createChannels() = ensureChannels(this)
 
@@ -402,7 +402,7 @@ class FtpService : Service() {
     }
 
     companion object {
-        /** Legt die Benachrichtigungskanäle an (idempotent). Löst unter Android 13 auch die System-Abfrage aus. */
+        /** Creates the notification channels (idempotent). On Android 13 this also triggers the system prompt. */
         fun ensureChannels(context: Context) {
             val nm = context.getSystemService(NotificationManager::class.java)
             nm.createNotificationChannel(
@@ -427,7 +427,7 @@ class FtpService : Service() {
         private fun intent(context: Context, action: String): Intent =
             Intent(context, FtpService::class.java).setAction(action)
 
-        /** Sendet eine Aktion an den Dienst (startet ihn als Vordergrunddienst). */
+        /** Sends an action to the service (starts it as a foreground service). */
         fun send(context: Context, action: String) {
             try {
                 ContextCompat.startForegroundService(context, intent(context, action))
@@ -436,7 +436,7 @@ class FtpService : Service() {
             }
         }
 
-        /** Für das Widget: Tippen schaltet den Server um. */
+        /** For the widget: tapping toggles the server. */
         fun togglePendingIntent(context: Context): PendingIntent =
             PendingIntent.getForegroundService(
                 context, 1, intent(context, ACTION_TOGGLE),

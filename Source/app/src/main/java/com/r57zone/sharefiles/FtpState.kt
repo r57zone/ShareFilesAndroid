@@ -5,9 +5,9 @@ import android.os.Looper
 import java.util.concurrent.CopyOnWriteArrayList
 
 /**
- * Prozessweiter, tatsächlicher Zustand des FTP-Servers. Wird ausschließlich vom [FtpService]
- * gesetzt, nachdem der Server wirklich gestartet bzw. gestoppt wurde. Startet der Prozess neu,
- * ist der Zustand automatisch "aus" – genau wie der Server selbst.
+ * Process-wide, actual state of the FTP server. Set exclusively by [FtpService]
+ * after the server has really been started or stopped. If the process restarts,
+ * the state is automatically "off" – just like the server itself.
  */
 object FtpState {
     @Volatile
@@ -18,7 +18,7 @@ object FtpState {
     var port: Int = 0
         private set
 
-    /** Letzte Fehlermeldung eines fehlgeschlagenen Starts (null = kein Fehler). */
+    /** Last error message of a failed start (null = no error). */
     @Volatile
     var lastError: String? = null
         private set

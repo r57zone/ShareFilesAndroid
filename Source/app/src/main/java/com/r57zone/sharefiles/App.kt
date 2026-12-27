@@ -6,7 +6,7 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
         AppSettings.applyTheme(AppSettings(this).theme)
-        // Neuer Prozess = Server läuft nicht. Ein evtl. noch "EIN" zeigendes Widget korrigieren.
+        // New process = server is not running. Correct a widget that may still show "ON".
         FtpWidgetProvider.updateAll(this)
     }
 }

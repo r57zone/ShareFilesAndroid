@@ -15,22 +15,22 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * Eigenständiger FTP-Server (RFC 959, 2389, 2428, 3659, 2640 UTF-8). Reines Java, keine
- * Android-Abhängigkeiten.
+ * Standalone FTP server (RFC 959, 2389, 2428, 3659, 2640 UTF-8). Pure Java, no
+ * Android dependencies.
  */
 public final class FtpServer {
 
     public interface Listener {
-        /** Der Server wurde unerwartet beendet (z. B. Accept-Schleife ausgefallen). */
+        /** The server terminated unexpectedly (e.g. the accept loop failed). */
         void onFatalError(Throwable t);
     }
 
-    /** Wird gemeldet, sobald mindestens eine Datenübertragung läuft bzw. keine mehr läuft. */
+    /** Reported as soon as at least one data transfer is running, or none is running any more. */
     public interface ActivityListener {
         void onTransfersActive(boolean active);
     }
 
-    /** Wird gemeldet, wenn eine Datei oder ein Ordner angelegt, geändert, umbenannt oder gelöscht wurde. */
+    /** Reported when a file or folder was created, modified, renamed or deleted. */
     public interface FileListener {
         void onFileChanged(File file);
     }
@@ -128,7 +128,7 @@ public final class FtpServer {
         return running;
     }
 
-    /** Port, auf dem der Server tatsächlich lauscht (nützlich bei Port 0 in Tests). */
+    /** Port the server is actually listening on (useful with port 0 in tests). */
     public synchronized int getPort() {
         return serverSocket == null ? -1 : serverSocket.getLocalPort();
     }
@@ -247,7 +247,7 @@ public final class FtpServer {
                 sessions.add(session);
                 p.execute(session);
             } catch (RuntimeException e) {
-                // z. B. RejectedExecutionException beim Beenden
+                // e.g. RejectedExecutionException during shutdown
                 closeQuietly(s);
             }
         }
@@ -267,13 +267,13 @@ public final class FtpServer {
         }
     }
 
-    // ------------------------------------------------------- Hilfen für Sessions
+    // ------------------------------------------------------- Helpers for sessions
 
     void sessionEnded(FtpSession s) {
         sessions.remove(s);
     }
 
-    /** Verhindert zwei gleichzeitige Uploads auf dieselbe Datei. */
+    /** Prevents two simultaneous uploads to the same file. */
     boolean tryLockUpload(String path) {
         return activeUploads.add(path);
     }

@@ -7,8 +7,8 @@ import android.content.Context
 import android.widget.RemoteViews
 
 /**
- * Homescreen-Widget mit zwei Zuständen (EIN/AUS). Ein Tipp auf das Icon schaltet den Server um,
- * das Widget verhält sich also wie eine Verknüpfung mit Statusanzeige.
+ * Home screen widget with two states (ON/OFF). Tapping the icon toggles the server,
+ * so the widget behaves like a shortcut with a status indicator.
  */
 class FtpWidgetProvider : AppWidgetProvider() {
 
@@ -29,7 +29,7 @@ class FtpWidgetProvider : AppWidgetProvider() {
                 LocaleHelper.wrap(context).getString(if (running) R.string.widget_desc_on else R.string.widget_desc_off)
             )
             views.setTextViewText(R.id.widget_label, LocaleHelper.wrap(context).getString(R.string.widget_label))
-            // Fehlt der Speicherzugriff, öffnet ein Tipp die App mit der Berechtigungsabfrage.
+            // If storage access is missing, a tap opens the app with the permission prompt.
             val click = if (!running && !Storage.hasAccess(context)) {
                 android.app.PendingIntent.getActivity(
                     context, 2,
@@ -45,7 +45,7 @@ class FtpWidgetProvider : AppWidgetProvider() {
             return views
         }
 
-        /** Aktualisiert alle platzierten Widgets mit dem aktuellen Serverzustand. */
+        /** Updates all placed widgets with the current server state. */
         fun updateAll(context: Context) {
             val app = context.applicationContext
             val manager = AppWidgetManager.getInstance(app)

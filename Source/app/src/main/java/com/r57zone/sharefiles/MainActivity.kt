@@ -61,10 +61,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var cbReadOnly: CheckBox
     private lateinit var cbAutoStart: CheckBox
 
-    /** Nach Erteilen der Speicherberechtigung automatisch starten. */
+    /** Start automatically once the storage permission has been granted. */
     private var pendingStart = false
 
-    /** Nach Erteilen der Speicherberechtigung die WLAN-Überwachung aktivieren. */
+    /** Enable Wi-Fi monitoring once the storage permission has been granted. */
     private var pendingSync = false
 
     private val stateListener: () -> Unit = { render() }
@@ -73,7 +73,7 @@ class MainActivity : AppCompatActivity() {
         super.attachBaseContext(LocaleHelper.wrap(newBase))
     }
 
-    // AppCompat 1.2+ überschreibt sonst die gewählte Sprache wieder.
+    // Otherwise AppCompat 1.2+ overrides the selected language again.
     override fun applyOverrideConfiguration(overrideConfiguration: Configuration?) {
         if (overrideConfiguration != null) {
             val uiMode = overrideConfiguration.uiMode
@@ -129,7 +129,7 @@ class MainActivity : AppCompatActivity() {
         cbReadOnly = findViewById(R.id.cbReadOnly)
         cbAutoStart = findViewById(R.id.cbAutoStart)
 
-        // Werte laden, bevor die Listener gesetzt werden (sonst würde das Laden speichern).
+        // Load values before setting the listeners (otherwise loading would save).
         etPort.setText(settings.port.toString())
         cbAnonymous.isChecked = settings.anonymous
         etUser.setText(settings.username)
@@ -242,7 +242,7 @@ class MainActivity : AppCompatActivity() {
                 FtpService.send(this, FtpService.ACTION_SYNC)
             }
         }
-        // Vom Widget geöffnet, weil der Speicherzugriff fehlt: Berechtigung anfordern, danach starten.
+        // Opened by the widget because storage access is missing: request permission, then start.
         if (intent?.getBooleanExtra(EXTRA_ASK_PERMISSION, false) == true) {
             intent.removeExtra(EXTRA_ASK_PERMISSION)
             if (!Storage.hasAccess(this)) {
@@ -254,7 +254,7 @@ class MainActivity : AppCompatActivity() {
         render()
     }
 
-    // ------------------------------------------------------------------ Anzeige
+    // ------------------------------------------------------------------ Display
 
     private fun render() {
         val running = FtpState.running
@@ -294,7 +294,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // ---------------------------------------------------------------- Adressen
+    // ---------------------------------------------------------------- Addresses
 
     private fun renderAddresses() {
         layoutAddresses.removeAllViews()
@@ -324,7 +324,7 @@ class MainActivity : AppCompatActivity() {
         tvStaticIpHint.visibility = View.VISIBLE
     }
 
-    /** Eine Zeile mit Text; Tippen kopiert [copyText] (falls gesetzt) in die Zwischenablage. */
+    /** A line of text; tapping copies [copyText] (if set) to the clipboard. */
     private fun makeLine(text: String, copyText: String?): TextView {
         val tv = TextView(this)
         tv.text = text
@@ -376,9 +376,9 @@ class MainActivity : AppCompatActivity() {
         FtpService.send(this, FtpService.ACTION_START)
     }
 
-    // ----------------------------------------------------------- Berechtigung
+    // ----------------------------------------------------------- Permission
 
-    /** Android 13+: Benachrichtigungen (für die Dienst-Anzeige) müssen ausdrücklich erlaubt werden. */
+    /** Android 13+: notifications (for the service indicator) must be explicitly allowed. */
     private fun askNotificationPermission() {
         FtpService.ensureChannels(this)
         val perm = "android.permission.POST_NOTIFICATIONS"
@@ -442,7 +442,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // --------------------------------------------------------- Ordnerauswahl
+    // --------------------------------------------------------- Folder selection
 
     private fun pickFolder() {
         if (!Storage.hasAccess(this)) {
@@ -474,7 +474,7 @@ class MainActivity : AppCompatActivity() {
             val kids = dir.listFiles(FileFilter { it.isDirectory })
                 ?.sortedBy { it.name.lowercase() }
                 ?: emptyList()
-            // ".." nur unterhalb des Stammverzeichnisses
+            // ".." only below the root directory
             val up: List<File?> = if (dir.absolutePath != topPath) listOf<File?>(null) else emptyList()
             entries = up + kids
             adapter.clear()

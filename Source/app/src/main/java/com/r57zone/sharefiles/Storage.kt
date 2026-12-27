@@ -9,10 +9,10 @@ import androidx.core.content.ContextCompat
 import java.net.Inet4Address
 import java.net.NetworkInterface
 
-/** Speicherzugriff und Netzwerk-Hilfsfunktionen. */
+/** Storage access and network helper functions. */
 object Storage {
 
-    /** Voller Dateizugriff (Android 11+: "Zugriff auf alle Dateien"). */
+    /** Full file access (Android 11+: "All files access"). */
     fun hasAccess(context: Context): Boolean =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             Environment.isExternalStorageManager()
@@ -27,8 +27,8 @@ object Storage {
     private val skipPrefixes = listOf("rmnet", "ccmni", "tun", "ppp", "dummy", "v4-", "clat", "p2p", "lo", "tap")
 
     /**
-     * Adressen, unter denen andere Geräte im Netzwerk den Server erreichen: WLAN, Hotspot, LAN.
-     * Mobilfunk-, VPN- und interne Schnittstellen werden ausgeblendet.
+     * Addresses at which other devices on the network can reach the server: Wi-Fi, hotspot, LAN.
+     * Mobile data, VPN and internal interfaces are hidden.
      */
     fun ipv4Addresses(): List<String> = try {
         val up = NetworkInterface.getNetworkInterfaces().toList().filter { it.isUp && !it.isLoopback }
@@ -46,8 +46,8 @@ object Storage {
     }
 
     /**
-     * MAC-Adresse der Netzwerkschnittstelle mit dieser IP. Ab Android 10/11 verbirgt das System
-     * die Hardware-Adresse vor Apps; dann (oder bei Platzhalter-Adressen) wird null geliefert.
+     * MAC address of the network interface with this IP. From Android 10/11 the system hides
+     * the hardware address from apps; in that case (or for placeholder addresses) null is returned.
      */
     fun macOf(ip: String): String? = try {
         NetworkInterface.getNetworkInterfaces().toList()

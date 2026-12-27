@@ -17,12 +17,12 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Bildet virtuelle FTP-Pfade sicher auf Dateien unterhalb des freigegebenen Wurzelordners ab
- * und formatiert Verzeichnislisten. Kein Pfad kann den Wurzelordner verlassen.
+ * Safely maps virtual FTP paths to files below the shared root folder
+ * and formats directory listings. No path can escape the root folder.
  */
 final class FtpFileSystem {
 
-    /** Präfix temporärer Upload-Dateien (werden erst nach vollständigem Empfang umbenannt). */
+    /** Prefix of temporary upload files (renamed only after complete reception). */
     static final String TMP_PREFIX = ".~ftpupload-";
 
     private static final DateTimeFormatter MLSX_TIME =
@@ -34,7 +34,7 @@ final class FtpFileSystem {
 
     private final File root;
     private final String rootPath;
-    /** Aktuell laufende temporäre Upload-Dateien (in Listen ausgeblendet). */
+    /** Currently active temporary upload files (hidden from listings). */
     private final Set<String> activeTemps = ConcurrentHashMap.newKeySet();
 
     FtpFileSystem(File rootDir) throws IOException {
@@ -50,12 +50,12 @@ final class FtpFileSystem {
         return root;
     }
 
-    // ------------------------------------------------------------------ Pfade
+    // ------------------------------------------------------------------ Paths
 
     /**
-     * Wandelt ein (relatives oder absolutes) FTP-Pfadargument in einen normalisierten virtuellen
-     * Pfad um ("/a/b", nie mit "." oder ".."). ".." oberhalb der Wurzel bleibt an der Wurzel.
-     * Liefert null bei ungültigen Zeichen.
+     * Converts a (relative or absolute) FTP path argument into a normalized virtual
+     * path ("/a/b", never containing "." or ".."). ".." above the root stays at the root.
+     * Returns null for invalid characters.
      */
     static String resolveVirtual(String cwd, String arg) {
         if (arg == null || arg.isEmpty()) {
@@ -64,7 +64,7 @@ final class FtpFileSystem {
         if (arg.indexOf('\0') >= 0) {
             return null;
         }
-        // Windows-Clients senden teils Backslashes: wie Apache FtpServer als "/" behandeln.
+        // Windows clients sometimes send backslashes: treat them as "/" like Apache FtpServer.
         arg = arg.replace('\\', '/');
         String full = arg.startsWith("/") ? arg : cwd + "/" + arg;
         List<String> parts = new ArrayList<>();
@@ -99,7 +99,7 @@ final class FtpFileSystem {
         return p.startsWith(prefix);
     }
 
-    /** Löst den Pfad vollständig auf (folgt Symlinks). Null, wenn das Ergebnis außerhalb liegt. */
+    /** Resolves the path completely (follows symlinks). Null if the result lies outside. */
     File resolveFollow(String vpath) {
         try {
             File f = vpath.equals("/") ? root : new File(root, vpath.substring(1));
@@ -111,8 +111,8 @@ final class FtpFileSystem {
     }
 
     /**
-     * Löst nur das Elternverzeichnis auf, die letzte Komponente bleibt unverändert. Wird für
-     * Löschen/Umbenennen genutzt, damit ein Symlink selbst und nie sein Ziel betroffen ist.
+     * Resolves only the parent directory, the last component stays unchanged. Used for
+     * delete/rename so that a symlink itself is affected, never its target.
      */
     File resolveNoFollow(String vpath) {
         if (vpath.equals("/")) {
@@ -139,9 +139,9 @@ final class FtpFileSystem {
         activeTemps.remove(tmp.getPath());
     }
 
-    // --------------------------------------------------------------- Auflisten
+    // --------------------------------------------------------------- Listing
 
-    /** Sortierte Kinder eines Ordners ohne aktive Temp-Dateien; null wenn nicht lesbar. */
+    /** Sorted children of a folder without active temp files; null if not readable. */
     List<File> list(File dir) {
         File[] kids = dir.listFiles();
         if (kids == null) {
@@ -157,13 +157,13 @@ final class FtpFileSystem {
         return out;
     }
 
-    // -------------------------------------------------------------- Formatierung
+    // -------------------------------------------------------------- Formatting
 
     static String formatMlsxTime(long millis) {
         return MLSX_TIME.format(Instant.ofEpochMilli(millis));
     }
 
-    /** Parst YYYYMMDDHHMMSS[.sss] (UTC). Liefert -1 bei ungültiger Eingabe. */
+    /** Parses YYYYMMDDHHMMSS[.sss] (UTC). Returns -1 for invalid input. */
     static long parseMlsxTime(String s) {
         try {
             int dot = s.indexOf('.');
@@ -178,7 +178,7 @@ final class FtpFileSystem {
         }
     }
 
-    /** Zeile im Unix-"ls -l"-Format für LIST. */
+    /** Line in Unix "ls -l" format for LIST. */
     String listLine(File f, String name, boolean readOnly) {
         boolean dir = f.isDirectory();
         boolean r = f.canRead();
@@ -203,7 +203,7 @@ final class FtpFileSystem {
                 mode, 1, "ftp", "ftp", size, date, name);
     }
 
-    /** Zeile im MLSD/MLST-Format (RFC 3659) mit den gewählten Fakten. */
+    /** Line in MLSD/MLST format (RFC 3659) with the selected facts. */
     String mlsxLine(File f, String name, Set<String> facts, boolean readOnly) {
         boolean dir = f.isDirectory();
         StringBuilder sb = new StringBuilder();

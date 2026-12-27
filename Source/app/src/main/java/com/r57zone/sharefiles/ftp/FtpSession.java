@@ -36,8 +36,8 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Eine FTP-Steuerverbindung. Befehle werden strikt nacheinander verarbeitet; Datenübertragungen
- * laufen in einem eigenen Thread, damit ABOR/STAT/NOOP/QUIT währenddessen beantwortet werden.
+ * A single FTP control connection. Commands are processed strictly one after another; data transfers
+ * run in their own thread so that ABOR/STAT/NOOP/QUIT can be answered in the meantime.
  */
 final class FtpSession implements Runnable {
 
@@ -65,7 +65,7 @@ final class FtpSession implements Runnable {
     private volatile boolean closed;
     private volatile long lastActivity = System.currentTimeMillis();
 
-    // Sitzungszustand (nur vom Steuer-Thread verändert)
+    // Session state (modified only by the control thread)
     private String cwd = "/";
     private boolean loggedIn;
     private String pendingUser;
@@ -90,8 +90,8 @@ final class FtpSession implements Runnable {
     }
 
     /**
-     * Android liefert bei Dual-Stack-Sockets teils IPv4-gemappte IPv6-Adressen (::ffff:a.b.c.d).
-     * Diese werden zu echten IPv4-Adressen, sonst scheitern PASV und der Peer-Vergleich.
+     * On dual-stack sockets Android sometimes returns IPv4-mapped IPv6 addresses (::ffff:a.b.c.d).
+     * These are converted to real IPv4 addresses, otherwise PASV and the peer comparison fail.
      */
     static InetAddress normalize(InetAddress a) {
         if (a instanceof java.net.Inet6Address) {
@@ -110,7 +110,7 @@ final class FtpSession implements Runnable {
         return a;
     }
 
-    // ================================================================== Hauptschleife
+    // ================================================================== Main loop
 
     @Override
     public void run() {
@@ -184,9 +184,9 @@ final class FtpSession implements Runnable {
         server.log("[" + (peer == null ? "?" : peer.getHostAddress()) + "] getrennt");
     }
 
-    // ================================================================== Ein-/Ausgabe
+    // ================================================================== Input/output
 
-    /** Liest eine Befehlszeile (CRLF oder LF). Telnet-Sequenzen werden verworfen. */
+    /** Reads a command line (CRLF or LF). Telnet sequences are discarded. */
     private String readLine() throws IOException {
         while (true) {
             int b = in.read();
@@ -200,7 +200,7 @@ final class FtpSession implements Runnable {
                 }
                 if (c == 255) {
                     appendLineByte(255);
-                } else if (c >= 251 && c <= 254) { // WILL/WONT/DO/DONT + Option
+                } else if (c >= 251 && c <= 254) { // WILL/WONT/DO/DONT + option
                     if (in.read() < 0) {
                         return null;
                     }
@@ -254,7 +254,7 @@ final class FtpSession implements Runnable {
         server.log("[" + peer.getHostAddress() + "] < " + t.replace("\r\n", " | "));
     }
 
-    /** Antwort aus dem Transfer-Thread: Fehler beim Schreiben sind dort unkritisch. */
+    /** Reply from the transfer thread: write errors are not critical there. */
     private void replyQuiet(int code, String text) {
         try {
             reply(code, text);
@@ -267,7 +267,7 @@ final class FtpSession implements Runnable {
         return line.regionMatches(true, 0, "PASS", 0, 4) ? "PASS ****" : line;
     }
 
-    // ================================================================== Befehle
+    // ================================================================== Commands
 
     private void handle(String line) throws IOException {
         server.log("[" + peer.getHostAddress() + "] > " + safeForLog(line));
@@ -287,7 +287,7 @@ final class FtpSession implements Runnable {
             return;
         }
 
-        // Während einer Übertragung nur ABOR/STAT/NOOP/QUIT sofort bearbeiten.
+        // During a transfer, handle only ABOR/STAT/NOOP/QUIT immediately.
         Transfer t = transfer;
         if (t != null && t.isRunning()) {
             switch (cmd) {
@@ -318,7 +318,7 @@ final class FtpSession implements Runnable {
             }
         }
 
-        // RNFR gilt nur für den unmittelbar folgenden RNTO, REST nur für RETR/STOR.
+        // RNFR applies only to the immediately following RNTO, REST only to RETR/STOR.
         File savedRename = renameFrom;
         String savedRenameV = renameFromVirtual;
         if (!cmd.equals("RNTO")) {
@@ -330,7 +330,7 @@ final class FtpSession implements Runnable {
             restOffset = 0;
         }
 
-        // Befehle vor der Anmeldung
+        // Commands before login
         switch (cmd) {
             case "USER":
                 cmdUser(arg);
@@ -496,7 +496,7 @@ final class FtpSession implements Runnable {
         return "\"" + path.replace("\"", "\"\"") + "\"";
     }
 
-    // ------------------------------------------------------------ Anmeldung
+    // ------------------------------------------------------------ Login
 
     private void cmdUser(String arg) throws IOException {
         if (loggedIn) {
@@ -541,7 +541,7 @@ final class FtpSession implements Runnable {
         pendingUser = null;
         loginFailures++;
         try {
-            Thread.sleep(1000); // bremst Brute-Force-Versuche
+            Thread.sleep(1000); // slows down brute-force attempts
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
@@ -637,11 +637,11 @@ final class FtpSession implements Runnable {
         replyMulti(213, "Status of " + vp + ":", lines, "End of status");
     }
 
-    // ------------------------------------------------------------ Verzeichnisse
+    // ------------------------------------------------------------ Directories
 
     private void cmdCwd(String arg) throws IOException {
         if (arg.isEmpty()) {
-            arg = "/"; // wie Apache FtpServer: CWD ohne Argument = Hauptverzeichnis
+            arg = "/"; // like Apache FtpServer: CWD without argument = root directory
         }
         String vp = FtpFileSystem.resolveVirtual(cwd, arg);
         File f = vp == null ? null : fs.resolveFollow(vp);
@@ -659,7 +659,7 @@ final class FtpSession implements Runnable {
             binaryType = true;
             reply(200, "Switching to Binary mode.");
         } else if (a.equals("A") || a.equals("A N")) {
-            // Bytes werden unverändert übertragen (wie vsftpd), damit keine Daten verfälscht werden.
+            // Bytes are transferred unchanged (like vsftpd) so that no data gets corrupted.
             binaryType = false;
             reply(200, "Switching to ASCII mode.");
         } else {
@@ -708,7 +708,7 @@ final class FtpSession implements Runnable {
             return;
         }
         try {
-            Files.delete(p); // löscht niemals rekursiv, nur leere Ordner
+            Files.delete(p); // never deletes recursively, only empty folders
             server.fileChanged(f);
             if (cwd.equals(vp) || cwd.startsWith(vp + "/")) {
                 cwd = "/";
@@ -741,7 +741,7 @@ final class FtpSession implements Runnable {
             return;
         }
         try {
-            Files.delete(p); // genau diese eine Datei, keine Platzhalter
+            Files.delete(p); // exactly this one file, no wildcards
             server.fileChanged(f);
             reply(250, "Delete operation successful.");
         } catch (NoSuchFileException e) {
@@ -797,12 +797,12 @@ final class FtpSession implements Runnable {
             return;
         }
         if (Files.exists(dst, LinkOption.NOFOLLOW_LINKS)) {
-            // Nie stillschweigend eine vorhandene Datei überschreiben.
+            // Never silently overwrite an existing file.
             reply(553, "Target already exists.");
             return;
         }
         try {
-            Files.move(src, dst); // ohne REPLACE_EXISTING
+            Files.move(src, dst); // without REPLACE_EXISTING
             server.fileChanged(from);
             server.fileChanged(to);
             if (cwd.equals(fromV) || cwd.startsWith(fromV + "/")) {
@@ -824,7 +824,7 @@ final class FtpSession implements Runnable {
         return false;
     }
 
-    // ------------------------------------------------------------ Dateiinfos
+    // ------------------------------------------------------------ File info
 
     private void cmdSize(String arg) throws IOException {
         String vp = FtpFileSystem.resolveVirtual(cwd, arg);
@@ -885,7 +885,7 @@ final class FtpSession implements Runnable {
         reply(350, "Restarting at " + n + ". Send STORE or RETRIEVE to initiate transfer.");
     }
 
-    // ------------------------------------------------------------ Datenverbindung
+    // ------------------------------------------------------------ Data connection
 
     private void closeDataSetup() {
         ServerSocket ps = pasv;
@@ -1010,7 +1010,7 @@ final class FtpSession implements Runnable {
                 reply(522, "Network protocol not supported, use (1,2)");
                 return;
             }
-            // Nur literale IP-Adressen akzeptieren (kein DNS-Lookup).
+            // Accept only literal IP addresses (no DNS lookup).
             if (!p[2].matches("[0-9a-fA-F:.]+")) {
                 reply(501, "Illegal EPRT command.");
                 return;
@@ -1024,7 +1024,7 @@ final class FtpSession implements Runnable {
     }
 
     private void setActive(InetAddress ip, int port, int okCode, String okText) throws IOException {
-        // Schutz vor FTP-Bounce: Daten nur an den Client, der auch die Steuerverbindung hält.
+        // Protection against FTP bounce: send data only to the client that also holds the control connection.
         if (!ip.equals(peer) || port < 1024 || port > 65535) {
             reply(501, "Illegal address or port (must match the client, port >= 1024).");
             return;
@@ -1044,7 +1044,7 @@ final class FtpSession implements Runnable {
         }
     }
 
-    /** Fehler beim lokalen Lesen/Schreiben (Dateisystem), nicht im Netzwerk. */
+    /** Error during local reading/writing (file system), not on the network. */
     private static final class LocalIOException extends IOException {
         LocalIOException(IOException cause) {
             super(cause.getMessage(), cause);
@@ -1057,13 +1057,13 @@ final class FtpSession implements Runnable {
         }
     }
 
-    // ------------------------------------------------------------ Übertragungen
+    // ------------------------------------------------------------ Transfers
 
     private interface TransferTask {
-        /** Führt die Übertragung aus. Bei Erfolg muss alles abgeschlossen sein (z. B. Rename). */
+        /** Performs the transfer. On success everything must be finished (e.g. rename). */
         void run(Socket data, Transfer t) throws IOException;
 
-        /** Räumt immer auf (Streams, Temp-Dateien, Sperren); mehrfach aufrufbar. */
+        /** Always cleans up (streams, temp files, locks); may be called multiple times. */
         void cleanup();
     }
 
@@ -1183,7 +1183,7 @@ final class FtpSession implements Runnable {
                             s = c;
                             break;
                         }
-                        FtpServer.closeQuietly(c); // Fremde Verbindung abweisen
+                        FtpServer.closeQuietly(c); // Reject foreign connection
                     }
                 } catch (SocketTimeoutException e) {
                     throw new DataConnectException("accept timeout");
@@ -1219,8 +1219,8 @@ final class FtpSession implements Runnable {
     }
 
     /**
-     * Prüft, ob PASV/PORT vorbereitet wurde, antwortet sonst mit 425. Muss vor der 150-Antwort
-     * aufgerufen werden.
+     * Checks whether PASV/PORT was prepared and replies with 425 otherwise. Must be called
+     * before the 150 reply.
      */
     private boolean requireDataSetup() throws IOException {
         if (!hasDataSetup()) {
@@ -1237,7 +1237,7 @@ final class FtpSession implements Runnable {
         activeAddr = null;
         Transfer t = new Transfer(ps, ac, task);
         transfer = t;
-        reply(code, text); // 150 muss vor einem möglichen 226 beim Client ankommen
+        reply(code, text); // 150 must reach the client before a possible 226
         server.transferStarted();
         t.start();
     }
@@ -1448,7 +1448,7 @@ final class FtpSession implements Runnable {
             reply(550, "File is currently being written by another transfer.");
             return;
         }
-        // Ab hier muss der Lock bei jedem Fehler wieder freigegeben werden.
+        // From here on, the lock must be released again on every error.
         RandomAccessFile raf = null;
         File tmp = null;
         boolean started = false;
@@ -1461,8 +1461,8 @@ final class FtpSession implements Runnable {
                 raf = new RandomAccessFile(target, "rw");
                 startPos = rest;
             } else {
-                // Normaler Upload: in Temp-Datei schreiben, erst nach vollständigem Empfang
-                // atomar an die Stelle der Zieldatei verschieben. Abbruch lässt Original intakt.
+                // Normal upload: write to a temp file and, only after complete reception,
+                // move it atomically to the target file's place. An abort leaves the original intact.
                 tmp = new File(parent, FtpFileSystem.TMP_PREFIX
                         + Long.toHexString(RANDOM.nextLong() & Long.MAX_VALUE) + ".tmp");
                 raf = new RandomAccessFile(tmp, "rw");
@@ -1516,7 +1516,7 @@ final class FtpSession implements Runnable {
             InputStream is = data.getInputStream();
             byte[] buf = new byte[BUF_SIZE];
             while (true) {
-                int n = is.read(buf); // Netzwerkfehler bzw. Timeout -> Abbruch (426)
+                int n = is.read(buf); // network error or timeout -> abort (426)
                 if (n < 0) {
                     break;
                 }
@@ -1529,12 +1529,12 @@ final class FtpSession implements Runnable {
             }
             t.checkAborted();
             try {
-                raf.getFD().sync(); // Daten sicher auf den Speicher, bevor 226 gesendet wird
+                raf.getFD().sync(); // flush data to storage before 226 is sent
                 raf.close();
                 if (tmp != null) {
                     moveIntoPlace();
                 }
-                server.fileChanged(target); // Medienbibliothek (Galerie usw.) aktualisieren
+                server.fileChanged(target); // update the media library (gallery etc.)
             } catch (IOException e) {
                 throw new LocalIOException(e);
             }
@@ -1563,9 +1563,9 @@ final class FtpSession implements Runnable {
             if (tmp != null) {
                 fs.unhideTemp(tmp);
                 //noinspection ResultOfMethodCallIgnored
-                tmp.delete(); // existiert nach erfolgreichem Verschieben nicht mehr
+                tmp.delete(); // no longer exists after a successful move
             } else {
-                server.fileChanged(target); // APPE/REST: auch bei Abbruch wurde die Datei verändert
+                server.fileChanged(target); // APPE/REST: the file was modified even if aborted
             }
             server.unlockUpload(lockKey);
         }

@@ -4,7 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 
-/** Startet die WLAN-Überwachung nach dem Booten bzw. App-Update, falls aktiviert. */
+/** Starts Wi-Fi monitoring after boot or app update, if enabled. */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val action = intent.action
